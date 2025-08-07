@@ -1,0 +1,489 @@
+create database ORG;
+show databases;
+use ORG;
+
+create table worker(
+worker_id int not null primary key auto_increment,
+first_name char(25),
+last_name char(25),
+salary int,
+joining_date datetime,
+department char(25)
+);
+
+select * from worker;
+INSERT INTO worker
+(worker_id, first_name, last_name, salary, joining_date, department) VALUES
+(1, 'khushi', 'chatterjee', 30000, '2020-02-14 09:00:00', 'HR'),
+(2, 'ushi', 'adhikary', 40000, '2020-02-14 09:00:00', 'ADMIN'),
+(3, 'baishali', 'chatterjee', 50000, '2020-02-14 09:00:00', 'SALES'),
+(4, 'archana', 'chatterjee', 60000, '2020-02-14 09:00:00', 'HR'),
+(5, 'rajesh', 'chatterjee', 70000, '2020-02-14 09:00:00', 'BUSSINESS ANALYST'),
+(6, 'ananya', 'mukherjee', 80000, '2020-02-14 09:00:00', 'ADMIN'),
+(7, 'sourav', 'chatterjee', 90000, '2020-02-14 09:00:00', 'HR'),
+(8, 'monika', 'chatterjee', 100000, '2020-02-14 09:00:00', 'SALES'),
+(9, 'sasti', 'mukherjee', 110000, '2020-02-14 09:00:00', 'SOFTWARE ENGINEER'),
+(10, 'kanika', 'chatterjee', 10000, '2020-02-14 09:00:00', 'HARDWARE ENGINEER'),
+(11, 'khushi', 'chatterjee', 20000, '2020-02-14 09:00:00', 'MANAGER');
+
+select first_name as WORKER_NAME from worker;
+select upper(first_name) from worker; 
+select distinct department from worker;
+select department from worker group by department;
+select substring(first_name,1,3) from worker;
+select instr(first_name,'S') from worker where first_name = "sourav";
+select RTRIM(first_name) from worker ;
+select LTRIM(first_name) from worker;
+select distinct department,length(department) from worker;
+select replace(first_name,'a','A') from worker;
+select concat(first_name,' ',last_name) as complete_name from worker;
+select * from worker order by first_name;
+select * from worker order by first_name , department desc;
+select * from worker where first_name IN ("sourav","khushi");
+select * from worker where first_name not in ("sourav","khushi");
+select * from worker where department like "HR%";
+select * from worker where first_name like "%a%";
+select * from worker where first_name like "%a";
+select * from worker where first_name like "_____v";
+select * from worker where salary >= 100 and salary <= 5000000;
+select * from worker where salary between 100000 and 500000000;
+select * from worker where year(joining_date) = 2020 and month(joining_date)=02;
+select count(worker_id) from worker where department = 'Admin';
+select department,count(*) from worker where department = 'Admin';
+select concat(first_name,' ',last_name) as complete_name from worker where salary between 50000 and 1000000;
+select department,count(worker_id) as no_of_worker from worker group by department order by count(worker_id) desc;
+select w.* from worker as w inner join title as t on w.worker_id = t.worker_ref_id where t.worker_title = 'Manager';
+select count(worker_title) as count from title group by worker_title having count(worker_title) > 1;
+select * from worker where mod(worker_id,2) != 0;
+select * from worker where mod(worker_id,2) = 0;
+create table worker_clone like worker;
+select * from org.worker_clone;
+insert into worker_clone select * from worker;
+select * from worker as w inner join worker_clone as wc on w.worker_id = wc.worker_id;
+select w.* from worker as w left join worker_clone as wc using(worker_id) where wc.worker_id = null;
+select curdate();
+select now();
+select * from worker order by salary desc limit 5;
+select * from worker order by salary desc limit 4,1;
+select * from worker w1
+where 5=(
+select count(distinct(w2.salary))
+from worker w2
+where w2.salary >= w1.salary
+);
+select * from worker w1 , worker w2 where w1.salary = w2.salary and w1.worker_id != w2.worker_id;
+select * from worker order by salary desc limit 1 offset 1;
+select max(salary) from worker 
+where salary not in (select max(salary) from worker);
+select * from worker
+union all
+select * from worker order by worker_id desc;
+select * from worker where worker_id not in (select worker_ref_id from bonus);
+select  MAX(salary)  from worker;
+select * from worker where worker_id <= (select count(worker_id)/2 from worker);
+select department,count(department) as depCount from worker group by department having depCount < 4;
+select department,count(department) from worker group by department;
+select * from worker where worker_id = (select max(worker_id) from worker);
+select * from worker where worker_id = (select min(worker_id) from worker);
+(select * from worker order by worker_id desc limit 5) order by worker_id;
+select w.department,w.first_name,w.salary from 
+(select max(salary) as maxsal,department from worker group by department) temp
+inner join
+worker w on temp.department = w.department and temp.maxsal = w.salary;
+select distinct salary from worker w1
+where 3>= (select count(distinct salary) from worker w2 where w1.salary <= w2.salary) order by w1.salary desc;
+select distinct salary from worker order by salary desc limit 3;
+select distinct salary from worker w1
+where n>= (select count(distinct salary) from worker w2 where w1.salary <= w2.salary) order by w1.salary desc;
+select department,sum(salary) as depsal from worker group by department order by depsal desc;
+select concat(first_name ,' ',last_name) as Name,salary from worker where salary = (select max(salary) from worker);
+create table pair(
+a int,
+b int
+);
+insert into pair values(1,2),(3,4),(2,1),(4,3),(5,6),(7,8),(9,10),(8,7),(6,5);
+select * from pair;
+select lt.* from pair lt left join pair rt on lt.a = rt.b and lt.b=rt.a where rt.a is null or lt.a < rt.a;
+select * from pair p1 where not exists (select * from pair p2 where p1.b = p2.a and p1.a = p2.b and p1.a > p2.a);
+create table Bonus(
+worker_ref_id int,
+bonus_amount int,
+bonus_date datetime,
+foreign key (worker_ref_id)
+references worker(worker_id)
+on delete cascade
+);
+
+insert into Bonus
+(worker_ref_id,bonus_amount,bonus_date)values
+(1,5000,'16-02-20'),
+(2,2000,'16-02-20'),
+(3,3000,'16-02-20'),
+(4,5000,'16-02-20'),
+(5,4000,'16-02-20'),
+(6,15000,'16-02-20');
+
+select * from Bonus;
+
+create table Title(
+worker_ref_id int,
+worker_title char(25),
+affected_from datetime,
+foreign key(worker_ref_id)
+references worker(worker_id)
+on delete cascade
+);
+
+insert into Title
+(worker_ref_id,worker_title,affected_from)values
+(1,'MANAGER','2016-02-20'),
+(2,'HR','2016-02-20'),
+(3,'HARDWARE ENGINEER','2016-02-20'),
+(4,'SOFTWARE ENGINEER','2016-02-20'),
+(5,'MANAGER','2016-02-20'),
+(6,'BUSINESS ANALYST','2016-02-20'),
+(7,'HR','2016-02-20'),
+(8,'BUSINESS ANALYST','2016-02-20');
+
+select first_name,last_name,salary from worker;
+
+
+select * from worker where salary > 50000;
+select * from worker where department = 'HR';
+select * from worker where salary between 50000 and 100000;
+
+
+SELECT * FROM worker WHERE department = 'HR' or department = 'MANAGER' or department = 'SALES' OR department = 'BUSSINESS ANALYST';
+select * from worker where department in ('HR','ADMIN','SOFTWARE ENGINEER','HARDWARE ENGINEER','MANAGER','BUSSINESS ANALYST','SALES');
+
+select * from worker where department not in ('HR','ADMIN','MANAGER','BUSSINESS ANALYST','SALES');
+
+create table customer(
+name char(25),
+amount int,
+pincode int primary key
+);
+
+insert into customer
+(name,amount,pincode) values
+('khushi',18,NULL);
+
+insert into customer
+(name,amount,pincode) values
+('baishali',28,723202);
+insert into customer
+(name,amount,pincode) values
+('archana',48,723201);
+insert into customer
+(name,amount,pincode) values
+('rajesh',38,1234662);
+insert into customer
+(name,amount,pincode) values
+('neha',58,4567893);
+
+select * from customer;
+
+select * from customer where pincode is NULL;
+
+SELECT * FROM worker WHERE first_name LIKE '%sh%'; 
+
+select distinct department from worker;
+
+select salary from worker order by salary;
+
+select salary from worker order by salary desc;
+
+select department,min(salary) from worker group by department;
+
+select department , max(salary) from worker group by department;
+
+select department , sum(salary) from worker group by department;
+
+select department from worker group by department having count(department) = 2;
+
+use ORG;
+create table cust(
+cust_id int not null primary key,
+name char(25),
+amount int,
+pincode int 
+);
+insert into cust values(1,"khushi",16100,723202);
+insert into cust values(2,"neha",16100,723201);
+insert into cust values(4,"baishali",16100,723203);
+insert into cust values(3,"ananya",16100,723204);
+
+select * from cust;
+
+replace into cust (cust_id,name)
+values (1,"archana");
+
+replace into cust set cust_id = 3 ,name = "rajesh",pincode=345678;
+
+replace into cust(cust_id,pincode)
+values(5,123456);
+
+drop table Order_cust;
+create table Order_cust(
+order_id int primary key,
+amount int,
+cust_order_id int,
+foreign key (cust_order_id) references cust (cust_id) on delete set null
+);
+insert into Order_cust values(12,16100,1);
+select * from Order_cust;
+delete from cust;
+create table account(
+id int not null primary key,
+name char(25) unique,
+balance int,
+constraint balance check (balance > 100)
+);
+
+select * from account;
+insert into account 
+(id,name,balance)
+values(1,'khushi',10000);
+
+insert into account 
+(id,name,balance)
+values(2,'khsuhi',1000);
+
+insert into account 
+(id,name,balance)
+values(3,'khsuhi',1000);
+
+drop table account;
+
+
+create table account(
+id int not null primary key,
+name char(25) unique,
+balance int default 100
+);
+
+insert into account 
+(id,name)
+values(2,'khsuhi');
+
+select * from account;
+alter table customer add cus_name char(25) not null;
+select * from customer;
+alter table account modify balance double not null default 100;
+
+desc account;
+
+alter table account change column name account_name char(25);
+
+alter table customer drop column pincode;
+desc customer;
+
+alter table account rename to account_details;
+desc account_details;
+
+alter table customer rename to customer_care;
+desc customer_care;
+
+update account_details set account_name = 'bob' where id = 2;
+select * from account_details;
+
+set sql_safe_updates = 0;
+update account_details set account_name = 'alice';
+
+delete from account_details where id = 2;
+drop table account_details;
+
+
+use ORG;
+
+create table client(
+id int primary key not null unique,
+first_name varchar(25),
+last_name varchar(25),
+age int,
+emailID varchar(200),
+phoneNo int,
+city varchar(10),
+empID int,
+foreign key (empID) references emp (id) on delete cascade
+);
+
+insert into emp (id,fname,lname,age,emailID,phoneNo,city)
+values(1,"Aman","proto",32,"aman@gmail.com",898,"Delhi"),
+(2,"Yagya","Narayan",44,"yagya@gmail.com",222,"Palam"),
+(3,"Rahul","BD",22,"rahul@gmail.com",444,"Kolkata"),
+(4,"Jatin","Hermit",31,"jatin@gmail.com",666,"Raipur"),
+(5,"PK","Pandey",21,"pk@gmail.com",555,"Jaipur");
+
+
+insert into project(id,empID,name,startdate,clientID)
+values(1,1,'A',"2021-04-21",3),
+(2,2,'B',"2021-03-12",1),
+(3,3,'C',"2021-01-16",5),
+(4,3,'D',"2021-04-27",2),
+(5,5,'E',"2021-05-01",4);
+
+
+
+insert into client(id,first_name,last_name,age,emailID,phoneNo,city,empID)
+values(1,"Mac","Rogers",47,"mac@hotmail.coom",333,"kolkata",3),
+(2,"Max","Porier",27,"max@gmail.com",222,"kolkata",3),
+(3,"Peter","Jain",24,"peter@abc.com",111,"Delhi",1),
+(4,"Sushant","Aggarwal",23,"sushant@yahoo.com",45454,"Hyderabad",5),
+(5,"Pratap","Singh",36,"p@xyz.com",77767,"Mumbai",2);
+select * from emp;
+select * from project;
+select * from client;
+create table emp(
+id int not null unique primary key,
+fname varchar(200),
+lname varchar(200),
+age int,
+emailID varchar(200),
+phoneNo int,
+city varchar(200)
+);
+
+create table project(
+id int primary key not null unique,
+empid int,
+foreign key (empid) references emp (id) on delete set null,
+name varchar(25),
+startdate date,
+clientID int,
+foreign key (clientID) references client (id) on delete cascade
+);
+
+
+--- Inner join
+--- enlist all the employees ID's,name,along with the project allocated to them
+select e.id,e.fname,e.lname,p.name,p.empid from emp as e inner join project as p on e.id = p.empid;
+
+select * from emp;
+select * from client;
+select * from project;
+--- fetch out all the employee ID'S and their contact details who have been working from
+--- jaipur with the client's name working in hydrabad
+SELECT e.id, e.emailID, e.phoneNo, c.first_name, c.last_name
+FROM emp AS e
+INNER JOIN client AS c ON e.id = c.empid
+WHERE e.city = 'Jaipur' AND c.city = 'Hyderabad';
+
+--- left join
+--- fetch out each project allocated to each employee
+select e.*,p.* from emp as e left join project as p on e.id=p.empid; 
+
+--- right join
+--- list out all the projects along with the employee's name and their respective allocated email ID.
+select p.id, p.name , e.fname,e.lname,e.emailID from emp as e right join project as p on e.id = p.empid;
+
+
+--- cross join
+-- list out all the possible combinations for the employee's name and project's that can exist.
+select e.fname ,e.lname,p.id, p.name from emp as e cross join project as p ;
+
+--- can we join two tables without using join 
+--- the answer is yes
+select e.* , p.* from emp as e , project as p where e.id = p.empid;
+
+use ORG;
+drop table Dept1;
+create table Dept1(
+empid int not null unique primary key,
+name varchar(255),
+role varchar(255)
+);
+insert into Dept1(empid,name,role)
+values(1,'A','engineer'),
+(2,'B','salesman'),
+(3,'C','manager'),
+(4,'D','salesman'),
+(5,'E','engineer');
+select * from Dept1;
+
+drop table Dept2;
+create table Dept2(
+empid int,
+name varchar(255),
+role varchar(200)
+);
+select * from Dept2;
+insert into Dept2(empid,name,role)
+values(3,'C','manager'),
+(6,'F','marketing'),
+(7,'G','salesman');
+
+
+--- set operations
+--- list out all the employees in the company
+select * from Dept1
+union 
+select * from Dept2;
+
+--- list out all the employees in all department who works as salesman
+select * from Dept1 where role ='salesman'
+union 
+select * from Dept2 where role = 'salesman';
+
+--- list out all the employees who work for both the departments
+select Dept1.* from Dept1 inner join Dept2 using(empid);
+
+--- list out all the employees working in dept1 but not in dept2
+select Dept1.* from Dept1 left join Dept2 using(empid) where Dept2.empid is null;
+
+--- list out all the employees working in dept2 but not in dept1
+select Dept2.* from Dept1 right join Dept2 using(empid) where Dept1.empid is null;
+
+
+--- subqueries
+select * from emp where age in (select age from emp where age > 30);
+
+select * from emp where id in(
+select empid from project group by empid having(count(empid) > 1)
+);
+
+select * from emp where age > (select avg(age) from emp);
+
+
+--- coorelated subqueries
+--- 3rd largest age
+select * from emp e1
+where 3  = (
+select count(e2.age)
+from emp e2
+where e2.age >= e1.age);
+
+select * from emp e1
+where 2 = (
+select count(e2.age) from emp e2
+where e2.age >= e1.age
+);
+
+select * from emp;
+
+--- smallest age 
+select * from emp e1
+where 1 = (
+select count(age) from emp e2
+where e2.age <= e1.age );
+
+
+--- creating views
+create view employee_view as select fname,age from emp;
+
+--- views
+select * from employee_view;
+
+--- altering views
+alter view employee_view as select fname,lname,age from emp;
+
+--- delete views
+drop view employee_view;
+
+
+create view update_client as select id,first_name,last_name,age from client;
+select * from update_client;
+alter view update_client as select id,first_name,last_name,age,emailid from client;
+drop view update_client;
+
+
